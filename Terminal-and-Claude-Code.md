@@ -10,7 +10,7 @@ The instance owner, signed in, on a form.md that listens on this computer (`127.
 - **Agents cannot reach it.** Agent tokens never reach it.
 - **Only from the app's own page.** A terminal also attaches only from a page the server itself served (the page's origin must be the request's own host, or `tauri.localhost` for the desktop window), so a page served from another port on the same computer is refused.
 - **Tied to your session.** A terminal tab is attached through the browser session that opened it: signing that session out (here, from another device in **Account settings, Sessions**, or by an admin) detaches it at once, while the shell keeps running for your other sessions.
-- **Not on Windows servers.** Windows servers report that the terminal needs macOS or Linux.
+- **On Windows through ConPTY.** Since v0.66.0 the panel's tabs (the shell, Claude Code, Codex, Cursor, Antigravity, Grok and Install) open on Windows too, in a Windows pseudo console; it needs Windows 10 version 1809 or newer, and an older Windows reports that.
 
 ## The panel
 
@@ -22,15 +22,17 @@ The instance owner, signed in, on a form.md that listens on this computer (`127.
 
 Terminal tabs keep running when the panel is hidden or the page reloads; reopening replays the last 256 KiB. The Restart button in the panel's head restarts the tab in front, the x closes a tab. Drag the panel's inner edge to resize it. The side button moves the panel between the bottom and the right; the right needs a window at least 768 px wide. The panel remembers its side, its size and the tab in front, and the first time it opens a short guide points at its parts.
 
-The More agents menu opens Codex, Cursor's agent and Antigravity (Google's `agy` program) in a tab each when the program is installed, and shows the command that installs it when it is not. An Antigravity tab's connection is the `formmd_tab` entry in the tab folder's `.agents/mcp_config.json`, written when the tab opens and taken out when it closes. Its Connected apps entry opens Account settings.
+The More agents menu opens Codex, Cursor's agent, Antigravity (Google's `agy` program) and Grok (xAI's `grok` program, Grok Build) in a tab each when the program is installed, and shows the command that installs it when it is not. An Antigravity tab's connection is the `formmd_tab` entry in the tab folder's `.agents/mcp_config.json`, and a Grok tab's is the `formmd_tab` entry in the tab folder's `.mcp.json` (Grok Build reads Claude Code's project file); each is written, readable only by you, when the tab opens and taken out when it closes. Its Connected apps entry opens Account settings.
 
 ## Claude Code
 
 Claude Code must be installed and signed in once (`claude` in any terminal).
 
-**How form.md finds the programs.** form.md looks for each of the four programs (Claude Code, Codex, Cursor and Antigravity) in the same order:
+**Since v0.68.0** the panel also has OpenCode, Grok Build (the new name for Grok) and Ollama tabs, lists programs that are not on the computer under Not found with their install line and an Install button, and adds a Providers tab with the AI provider and model in use; `form-md where` knows all seven programs. On Android it opens with Providers, an Ollama tab by address and the Termux agents ([[Android]]).
 
-1. at its override variable (`FORMMD_CLAUDE_BIN`, `FORMMD_CODEX_BIN`, `FORMMD_CURSOR_BIN`, `FORMMD_ANTIGRAVITY_BIN`),
+**How form.md finds the programs.** form.md looks for each of the programs in the same order (the override variables below are the ones for the first five):
+
+1. at its override variable (`FORMMD_CLAUDE_BIN`, `FORMMD_CODEX_BIN`, `FORMMD_CURSOR_BIN`, `FORMMD_ANTIGRAVITY_BIN`, `FORMMD_GROK_BIN`),
 2. on the PATH form.md was started with,
 3. in the usual install folders,
 4. then on your shell's own PATH, which it reads once.
@@ -59,3 +61,5 @@ Every command in the window has an id, a label, a group and, for newer commands,
 | `./form-md cli list`, `describe ID`, `run ID key=value` | the same from a terminal, with `FORMMD_MCP_TOKEN` |
 
 A call needs a form.md window open for the same account; otherwise it fails with a message saying so. A read-only token can run only commands that change nothing.
+
+Some commands stay with the person signed in to the window, and an agent, a token or a `form-md cli` script is refused them and does not see them listed: your account, admin, preferences, the terminal panel and its agents, making a workspace, extensions (installing, allowing, reloading or running them), import and export, and deleting pages from the trash for good. Opening the trash and restoring a page from it still work for agents.
